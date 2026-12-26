@@ -1,6 +1,7 @@
 #include "game_reader.h"
 #include <tlhelp32.h>
 #include <psapi.h>
+#include <winioctl.h>
 #include <cmath>
 #include <cstdio>
 #pragma comment(lib, "psapi.lib")
@@ -8,16 +9,42 @@
 
 namespace {
 
-HANDLE g_proc_handle = nullptr;
+#define RRKM_IOCTL_READ CTL_CODE(FILE_DEVICE_UNKNOWN, 0x800, METHOD_BUFFERED, FILE_ANY_ACCESS)
+
+HANDLE   g_proc_handle = nullptr;
+DWORD    g_pid_v       = 0;
+HANDLE   g_dev         = nullptr;
+
+HANDLE device() {
+    if (g_dev) return g_dev == INVALID_HANDLE_VALUE ? nullptr : g_dev;
+    g_dev = CreateFileW(L"\\\\?\\GLOBALROOT\\Device\\rrkm", GENERIC_READ | GENERIC_WRITE,
+                        FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
+    return g_dev == INVALID_HANDLE_VALUE ? nullptr : g_dev;
+}
+
+bool readRaw(uint64_t addr, void* dst, size_t n) {
+    if (!addr || !n || n > 0x1000) return false;
+
+    if (HANDLE d = device()) {
+        struct Req { uint32_t pid; uint32_t size; uint64_t address; } in{g_pid_v, (uint32_t)n, addr};
+        uint8_t out[sizeof(Req) + 0x1000];
+        DWORD ret = 0;
+        if (!DeviceIoControl(d, RRKM_IOCTL_READ, &in, sizeof(in), out,
+                             (DWORD)(sizeof(Req) + n), &ret, nullptr))
+            return false;
+        if (ret < sizeof(Req) + n) return false;
+        memcpy(dst, out + sizeof(Req), n);
+        return true;
+    }
+
+    if (!g_proc_handle) return false;
+    SIZE_T got = 0;
+    return ReadProcessMemory(g_proc_handle, (LPCVOID)addr, dst, n, &got) && got == n;
+}
 
 template <class T> T rd(uint64_t a) {
     T v{};
-    if (!a || !g_proc_handle) return v;
-    __try {
-        SIZE_T n = 0;
-        if (!ReadProcessMemory(g_proc_handle, (LPCVOID)a, &v, sizeof(T), &n) || n != sizeof(T))
-            return T{};
-    } __except (EXCEPTION_EXECUTE_HANDLER) { return T{}; }
+    readRaw(a, &v, sizeof(T));
     return v;
 }
 
@@ -84,40 +111,30 @@ bool GameReader::attach(std::string& why) {
     const uint64_t mod = moduleBaseByRegion(hq, off::kModuleName);
     CloseHandle(hq);
     if (!mod) { why = "GameAssembly.dll nicht auffindbar"; return false; }
-    printf("DIAG Basis=%llX\n", (unsigned long long)mod);
 
-    using NtRVM = LONG (NTAPI*)(HANDLE, PVOID, PVOID, SIZE_T, PSIZE_T);
-    auto ntRead = reinterpret_cast<NtRVM>(
-        GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtReadVirtualMemory"));
-    if (!ntRead) { why = "NtReadVirtualMemory fehlt"; return false; }
+    pid_ = found;
+    base_ = mod;
+    frame_ = 0;
+    misses_ = 0;
+    g_pid_v = found;
 
-    const DWORD masks[] = {PROCESS_VM_READ | PROCESS_QUERY_LIMITED_INFORMATION,
-                           PROCESS_VM_READ,
-                           PROCESS_ALL_ACCESS};
-    HANDLE h = nullptr;
-    for (DWORD m : masks) {
-        HANDLE t = OpenProcess(m, FALSE, found);
-        if (!t) { printf("DIAG Maske %lX: open err=%lu\n", (unsigned long)m, GetLastError()); continue; }
-
-        uint8_t pr[4]{};
-        SIZE_T g2 = 0;
-        SetLastError(0);
-        const BOOL okRpm = ReadProcessMemory(t, (LPCVOID)mod, pr, 4, &g2);
-        const DWORD e2 = okRpm ? 0 : GetLastError();
-
-        g2 = 0;
-        const LONG st = ntRead(t, (PVOID)mod, pr, 4, &g2);
-
-        printf("DIAG Maske %lX: rpm=%d err=%lu | nt=%lX\n",
-               (unsigned long)m, (int)okRpm, e2, (unsigned long)st);
-        if (st == 0) { h = t; break; }
-        CloseHandle(t);
+    uint8_t probe[4]{};
+    if (device()) {
+        printf("DIAG Treiber gefunden, Basis=%llX\n", (unsigned long long)base_);
+        if (!readRaw(base_, probe, 4)) { why = "Treiberlesen fehlgeschlagen"; return false; }
+        g_proc_handle = nullptr;
+        printf("DIAG Treiberlesen ok, MZ=%02X%02X\n", probe[0], probe[1]);
+    } else {
+        HANDLE h = OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, FALSE, found);
+        if (!h) { why = "kein Treiber und kein Lese-Handle"; return false; }
+        g_proc_handle = h;
+        if (!readRaw(base_, probe, 4)) {
+            CloseHandle(h); g_proc_handle = nullptr;
+            why = "RPM verweigert - Treiber laden";
+            return false;
+        }
+        printf("DIAG RPM ok, Basis=%llX\n", (unsigned long long)base_);
     }
-    if (!h) { why = "kein Lese-Zugriff - Handle wird gefiltert"; return false; }
-
-    g_proc_handle = h;
-    process_.reset(h);
-    pid_ = found; base_ = mod; frame_ = 0; misses_ = 0;
 
     printf("DIAG Welt=%llX Kamera=%llX\n",
            (unsigned long long)ptr(base_ + off::SF_WORLD_ENTITIES),
@@ -126,14 +143,13 @@ bool GameReader::attach(std::string& why) {
 }
 
 void GameReader::detach() {
-    process_.reset();
-    g_proc_handle = nullptr;
+    if (g_proc_handle) { CloseHandle(g_proc_handle); g_proc_handle = nullptr; }
     pid_ = 0; base_ = 0;
 }
 
 ReadResult GameReader::read(RawFrame& out, uint32_t& retries) {
     retries = 0;
-    if (!process_) return ReadResult::Lost;
+    if (!pid_) return ReadResult::Lost;
 
     const uint64_t world = ptr(base_ + off::SF_WORLD_ENTITIES);
     const uint64_t cam   = ptr(base_ + off::SF_CAMERA);
