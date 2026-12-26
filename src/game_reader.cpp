@@ -123,12 +123,17 @@ bool GameReader::attach(std::string& why) {
     process_.reset(h);
     pid_ = found; base_ = mod; frame_ = 0; misses_ = 0;
 
-    const uint16_t mz = rd<uint16_t>(base_);
-    const uint64_t world = ptr(base_ + off::SF_WORLD_ENTITIES);
-    const uint64_t cam   = ptr(base_ + off::SF_CAMERA);
-    printf("DIAG Basis=%llX MZ=%04X Welt=%llX Kamera=%llX\n",
-           (unsigned long long)base_, (unsigned)mz,
-           (unsigned long long)world, (unsigned long long)cam);
+    uint8_t probe[4]{};
+    SIZE_T got = 0;
+    SetLastError(0);
+    const BOOL okRead = ReadProcessMemory(h, (LPCVOID)base_, probe, 4, &got);
+    MEMORY_BASIC_INFORMATION mb{};
+    VirtualQueryEx(h, (LPCVOID)base_, &mb, sizeof(mb));
+    printf("DIAG Basis=%llX readOk=%d got=%llu err=%lu protect=%lX Welt=%llX Kamera=%llX\n",
+           (unsigned long long)base_, (int)okRead, (unsigned long long)got,
+           GetLastError(), (unsigned long)mb.Protect,
+           (unsigned long long)ptr(base_ + off::SF_WORLD_ENTITIES),
+           (unsigned long long)ptr(base_ + off::SF_CAMERA));
     return true;
 }
 
