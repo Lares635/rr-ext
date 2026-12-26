@@ -1,9 +1,14 @@
 #include "sim_reader.h"
 #include <tlhelp32.h>
+#include <chrono>
 #include <cstddef>
 #include <cstring>
 
 namespace {
+
+// Zeitgrenze je Abfrage. Schreiben dauert in sim.exe meist unter 1 µs. Wird sie dabei vom
+// Prozessor verdrängt, bleibt seq aber deutlich länger ungerade.
+constexpr auto kReadBudget = std::chrono::milliseconds(2);
 
 std::wstring expectedPath() {
     wchar_t buf[MAX_PATH * 4];
@@ -108,9 +113,12 @@ uint64_t SimReader::findBlock(uint64_t base) const {
 }
 
 ReadResult SimReader::read(RawFrame& out, uint32_t& retries) {
-    retries = 0;
-    for (int attempt = 0; attempt < 8; ++attempt, ++retries) {
-        if (attempt) SwitchToThread();
+    const auto deadline = std::chrono::steady_clock::now() + kReadBudget;
+    for (retries = 0;; ++retries) {
+        if (retries) {
+            if (std::chrono::steady_clock::now() >= deadline) return ReadResult::Torn;
+            SwitchToThread();
+        }
         sim::Block& b = out.block;
         if (!readBytes(block_, &b, sizeof(b)) || b.magic != sim::kMagic) return ReadResult::Lost;
         if (b.seq & 1) continue;
@@ -122,5 +130,4 @@ ReadResult SimReader::read(RawFrame& out, uint32_t& retries) {
         if (!readBytes(block_ + offsetof(sim::Block, seq), &seqAfter, sizeof(seqAfter))) return ReadResult::Lost;
         if (seqAfter == b.seq) return ReadResult::Ok;
     }
-    return ReadResult::Torn;
 }
