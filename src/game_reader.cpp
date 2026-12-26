@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #pragma comment(lib, "psapi.lib")
+#pragma comment(lib, "advapi32.lib")
 
 namespace {
 
@@ -23,6 +24,16 @@ template <class T> T rd(uint64_t a) {
 bool     plausible(uint64_t p) { return p > 0x10000 && p < 0x7FFFFFFFFFFF; }
 uint64_t ptr(uint64_t a) { const uint64_t v = rd<uint64_t>(a); return plausible(v) ? v : 0; }
 
+bool isElevated() {
+    HANDLE tok = nullptr;
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &tok)) return false;
+    TOKEN_ELEVATION te{};
+    DWORD sz = sizeof(te);
+    const bool ok = GetTokenInformation(tok, TokenElevation, &te, sizeof(te), &sz) && te.TokenIsElevated;
+    CloseHandle(tok);
+    return ok;
+}
+
 sim::Quat eulerToQuat(float rx, float ry, float rz) {
     const float k = 3.14159265f / 180.0f;
     const float cx = std::cos(rx * k * 0.5f), sx = std::sin(rx * k * 0.5f);
@@ -38,7 +49,6 @@ bool endsWithNoCase(const wchar_t* s, const wchar_t* suffix) {
     return _wcsicmp(s + (a - b), suffix) == 0;
 }
 
-// Umgeht die versteckte Modulliste: sucht das niedrigste Abbild der Datei.
 uint64_t moduleBaseByRegion(HANDLE proc, const wchar_t* name) {
     uint64_t addr = 0x10000;
     MEMORY_BASIC_INFORMATION mbi{};
@@ -114,6 +124,7 @@ bool GameReader::attach(std::string& why) {
 
     HANDLE h = OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION |
                            PROCESS_QUERY_LIMITED_INFORMATION, FALSE, found);
+    const DWORD openErr = h ? 0 : GetLastError();
     if (!h) { why = "OpenProcess verweigert - als Administrator starten"; return false; }
 
     const uint64_t mod = moduleBase(found, h, off::kModuleName);
@@ -126,12 +137,35 @@ bool GameReader::attach(std::string& why) {
     uint8_t probe[4]{};
     SIZE_T got = 0;
     SetLastError(0);
-    const BOOL okRead = ReadProcessMemory(h, (LPCVOID)base_, probe, 4, &got);
+    BOOL okRead = ReadProcessMemory(h, (LPCVOID)base_, probe, 4, &got);
+    DWORD readErr = okRead ? 0 : GetLastError();
+
+    if (!okRead && readErr == 5) {
+        // Zweiter Versuch mit vollen Rechten
+        detach();
+        HANDLE h2 = OpenProcess(PROCESS_ALL_ACCESS, FALSE, found);
+        if (h2) {
+            g_proc_handle = h2;
+            process_.reset(h2);
+            base_ = mod;
+            SetLastError(0);
+            okRead = ReadProcessMemory(h2, (LPCVOID)base_, probe, 4, &got);
+            readErr = okRead ? 0 : GetLastError();
+            printf("DIAG zweiter Versuch mit ALL_ACCESS readOk=%d err=%lu\n", (int)okRead, readErr);
+        } else {
+            printf("DIAG ALL_ACCESS verweigert err=%lu\n", GetLastError());
+            g_proc_handle = h;
+            process_.reset(h);
+            base_ = mod;
+        }
+    }
+
     MEMORY_BASIC_INFORMATION mb{};
-    VirtualQueryEx(h, (LPCVOID)base_, &mb, sizeof(mb));
-    printf("DIAG Basis=%llX readOk=%d got=%llu err=%lu protect=%lX Welt=%llX Kamera=%llX\n",
-           (unsigned long long)base_, (int)okRead, (unsigned long long)got,
-           GetLastError(), (unsigned long)mb.Protect,
+    VirtualQueryEx(g_proc_handle, (LPCVOID)base_, &mb, sizeof(mb));
+    printf("DIAG elevated=%d openErr=%lu Basis=%llX readOk=%d err=%lu protect=%lX\n",
+           (int)isElevated(), openErr, (unsigned long long)base_, (int)okRead, readErr,
+           (unsigned long)mb.Protect);
+    printf("DIAG Welt=%llX Kamera=%llX\n",
            (unsigned long long)ptr(base_ + off::SF_WORLD_ENTITIES),
            (unsigned long long)ptr(base_ + off::SF_CAMERA));
     return true;
