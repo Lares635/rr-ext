@@ -4,6 +4,7 @@
 #include "app_window.h"
 #include "imgui.h"
 #include "poller.h"
+#include "settings.h"
 #include "view3d.h"
 #include <cstdlib>
 #include <cstring>
@@ -14,9 +15,7 @@ constexpr ImU32 kOwn   = IM_COL32(90, 210, 255, 255);
 constexpr ImU32 kTruth = IM_COL32(255, 176, 60, 255);
 constexpr ImU32 kBad   = IM_COL32(255, 80, 80, 255);
 
-struct Orbit { float yaw = 0.6f, pitch = 0.35f, distance = 11.0f; };
-
-view3d::View orbitView(const Orbit& o, ImVec2 size) {
+view3d::View orbitView(const Settings& o, ImVec2 size) {
     using namespace view3d;
     const Vec3 fwd{std::cos(o.pitch) * std::sin(o.yaw), -std::sin(o.pitch), std::cos(o.pitch) * std::cos(o.yaw)};
     const Vec3 right = normalize(cross({0, 1, 0}, fwd));
@@ -71,10 +70,12 @@ int main(int argc, char** argv) {
     AppWindow window;
     if (!window.create(L"Inspector", 1280, 800)) { window.destroy(); poller.stop(); return 1; }
 
-    Orbit orbit;
-    bool  useSimCamera = false, boxes = true, truthBoxes = true, skeleton = true, names = true;
-    float thresholdCm = Poller::kDefaultThreshold * 100;
-    int   selected = 0;
+    Settings cfg;
+    loadSettings(cfg);
+    poller.setThreshold(cfg.thresholdCm / 100);
+    int    selected = 0;
+    bool   saved = false;
+    double noticeUntil = 0;
 
     while (window.pump()) {
         const Snapshot s = poller.snapshot();
@@ -82,22 +83,22 @@ int main(int argc, char** argv) {
         const ImGuiIO& io = ImGui::GetIO();
         if (!io.WantCaptureMouse) {
             if (ImGui::IsMouseDragging(ImGuiMouseButton_Left, 0)) {
-                orbit.yaw += io.MouseDelta.x * 0.006f;
-                orbit.pitch = std::clamp(orbit.pitch + io.MouseDelta.y * 0.006f, -0.2f, 1.5f);
+                cfg.yaw = std::remainder(cfg.yaw + io.MouseDelta.x * 0.006f, 6.2831853f);
+                cfg.pitch = std::clamp(cfg.pitch + io.MouseDelta.y * 0.006f, -0.2f, 1.5f);
             }
-            orbit.distance = std::clamp(orbit.distance * (1.0f - 0.1f * io.MouseWheel), 2.0f, 40.0f);
+            cfg.distance = std::clamp(cfg.distance * (1.0f - 0.1f * io.MouseWheel), 2.0f, 40.0f);
         }
 
         const bool haveData = s.connected && !s.world.empty();
         const float limit   = poller.threshold();
-        const view3d::View view = useSimCamera && haveData ? simView(s.raw.block.camera, io.DisplaySize)
-                                                           : orbitView(orbit, io.DisplaySize);
+        const view3d::View view = cfg.simCamera && haveData ? simView(s.raw.block.camera, io.DisplaySize)
+                                                           : orbitView(cfg, io.DisplaySize);
         ImDrawList* dl = ImGui::GetBackgroundDrawList();
         view.grid(dl, 6, IM_COL32(70, 78, 90, 255));
         if (haveData)
             for (const sim::Entity& e : s.raw.entities) {
                 if (e.nodeCount == 0 || e.firstNode + e.nodeCount > s.world.size()) continue;
-                for (uint32_t i = e.firstNode; skeleton && i < e.firstNode + e.nodeCount; ++i) {
+                for (uint32_t i = e.firstNode; cfg.skeleton && i < e.firstNode + e.nodeCount; ++i) {
                     const int  parent = s.raw.nodes[i].parent;
                     const bool bad    = s.deviation[i] > limit;
                     if (parent >= 0) view.line(dl, s.world[parent], s.world[i], kOwn, 2.0f);
@@ -105,9 +106,9 @@ int main(int argc, char** argv) {
                 }
                 const view3d::Aabb b = view3d::bounds(&s.world[e.firstNode], e.nodeCount, 0.12f);
                 // Echte Box breit darunter, eigene schmal darüber: deckungsgleich heißt richtig gerechnet.
-                if (truthBoxes) view.box(dl, view3d::bounds(&s.raw.truth[e.firstNode], e.nodeCount, 0.12f), kTruth, 4.0f);
-                if (boxes) view.box(dl, b, kOwn, 1.5f);
-                if (names) view.label(dl, {b.lo.x, b.hi.y + 0.1f, b.lo.z}, kOwn, e.name);
+                if (cfg.truthBoxes) view.box(dl, view3d::bounds(&s.raw.truth[e.firstNode], e.nodeCount, 0.12f), kTruth, 4.0f);
+                if (cfg.boxes) view.box(dl, b, kOwn, 1.5f);
+                if (cfg.names) view.label(dl, {b.lo.x, b.hi.y + 0.1f, b.lo.z}, kOwn, e.name);
             }
 
         const float unit = ImGui::GetFontSize();
@@ -131,17 +132,25 @@ int main(int argc, char** argv) {
             ImGui::TextDisabled("keine Daten");
         }
         ImGui::SetNextItemWidth(unit * 10);
-        if (ImGui::SliderFloat("Schwelle", &thresholdCm, 0.1f, 20.0f, "%.1f cm", ImGuiSliderFlags_AlwaysClamp))
-            poller.setThreshold(thresholdCm / 100);
+        if (ImGui::SliderFloat("Schwelle", &cfg.thresholdCm, 0.1f, 20.0f, "%.1f cm", ImGuiSliderFlags_AlwaysClamp))
+            poller.setThreshold(cfg.thresholdCm / 100);
         if (ImGui::Button("Zähler zurücksetzen")) poller.resetStats();
 
         ImGui::SeparatorText("Ansicht");
-        ImGui::Checkbox("Kamera der Simulation", &useSimCamera);
-        ImGui::Checkbox("Berechnete Boxen", &boxes);
-        ImGui::Checkbox("Echte Boxen aus sim.exe", &truthBoxes);
-        ImGui::Checkbox("Skelett", &skeleton);
-        ImGui::Checkbox("Namen", &names);
+        ImGui::Checkbox("Kamera der Simulation", &cfg.simCamera);
+        ImGui::Checkbox("Berechnete Boxen", &cfg.boxes);
+        ImGui::Checkbox("Echte Boxen aus sim.exe", &cfg.truthBoxes);
+        ImGui::Checkbox("Skelett", &cfg.skeleton);
+        ImGui::Checkbox("Namen", &cfg.names);
         ImGui::TextDisabled("Ziehen dreht, Mausrad zoomt");
+        if (ImGui::Button("Einstellungen speichern")) {
+            saved = saveSettings(cfg);
+            noticeUntil = ImGui::GetTime() + 3.0;
+        }
+        if (ImGui::GetTime() < noticeUntil) {
+            ImGui::SameLine();
+            ImGui::TextUnformatted(saved ? "gespeichert" : "Speichern fehlgeschlagen");
+        }
         ImGui::End();
 
         ImGui::SetNextWindowPos({io.DisplaySize.x - unit * 21, 12}, ImGuiCond_FirstUseEver);

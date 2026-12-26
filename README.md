@@ -34,6 +34,9 @@ cmake --build build --config Release
 .\build\Release\inspector.exe
 ```
 
+Der Inspector merkt sich Menüwerte per „Einstellungen speichern“ in `inspector_einstellungen.ini` neben
+der Exe. Fehlt die Datei, gelten die Standardwerte.
+
 Prüfung ohne Fenster, hier fünf Sekunden lang, während `sim.exe` läuft:
 
 ```powershell

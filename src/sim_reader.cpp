@@ -1,4 +1,5 @@
 #include "sim_reader.h"
+#include "exe_path.h"
 #include <tlhelp32.h>
 #include <chrono>
 #include <cstddef>
@@ -9,14 +10,6 @@ namespace {
 // Zeitgrenze je Abfrage. Schreiben dauert in sim.exe meist unter 1 µs. Wird sie dabei vom
 // Prozessor verdrängt, bleibt seq aber deutlich länger ungerade.
 constexpr auto kReadBudget = std::chrono::milliseconds(2);
-
-std::wstring expectedPath() {
-    wchar_t buf[MAX_PATH * 4];
-    const DWORD n = GetModuleFileNameW(nullptr, buf, static_cast<DWORD>(std::size(buf)));
-    std::wstring path(buf, n);
-    path.erase(path.find_last_of(L'\\') + 1);
-    return path + sim::kProcessName;
-}
 
 uint64_t moduleBase(DWORD pid) {
     HANDLE snap = INVALID_HANDLE_VALUE;
@@ -42,7 +35,7 @@ uint64_t moduleBase(DWORD pid) {
 bool SimReader::attach(std::string& why) {
     detach();
     why = "sim.exe läuft nicht";
-    const std::wstring wanted = expectedPath();
+    const std::wstring wanted = besideExe(sim::kProcessName);
 
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (snap == INVALID_HANDLE_VALUE) { why = "Prozessliste nicht lesbar"; return false; }

@@ -29,5 +29,6 @@ add_executable(sim WIN32 src/sim_main.cpp src/scene.cpp)
 target_link_libraries(sim PRIVATE common)
 
 # Konsolenprogramm: die Abweichung läuft in der Konsole mit, das Fenster kommt dazu.
-add_executable(inspector src/inspector_main.cpp src/sim_reader.cpp src/poller.cpp)
+add_executable(inspector src/inspector_main.cpp src/sim_reader.cpp src/poller.cpp
+    src/settings.cpp)
 target_link_libraries(inspector PRIVATE common winmm)

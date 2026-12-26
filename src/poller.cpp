@@ -1,4 +1,5 @@
 #include "poller.h"
+#include "exe_path.h"
 #include <timeapi.h>
 #include <cmath>
 
@@ -6,14 +7,6 @@ using namespace std::chrono_literals;
 
 namespace {
 constexpr auto kInterval = 5ms;
-
-std::wstring logPath() {
-    wchar_t buf[MAX_PATH * 4];
-    const DWORD n = GetModuleFileNameW(nullptr, buf, static_cast<DWORD>(std::size(buf)));
-    std::wstring path(buf, n);
-    path.erase(path.find_last_of(L'\\') + 1);
-    return path + L"inspector_fehler.log";
-}
 } // namespace
 
 void Poller::start() {
@@ -167,6 +160,6 @@ void Poller::logError(const std::string& text) {
     snprintf(stamp, sizeof(stamp), "%04u-%02u-%02u %02u:%02u:%02u.%03u", st.wYear, st.wMonth, st.wDay,
              st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
     fprintf(stderr, "\x1b[91mFEHLER %s\x1b[0m\n", text.c_str());
-    if (!logFile_) _wfopen_s(&logFile_, logPath().c_str(), L"ab");
+    if (!logFile_) _wfopen_s(&logFile_, besideExe(L"inspector_fehler.log").c_str(), L"ab");
     if (logFile_) { fprintf(logFile_, "%s FEHLER %s\n", stamp, text.c_str()); fflush(logFile_); }
 }
