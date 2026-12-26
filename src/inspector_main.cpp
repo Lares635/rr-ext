@@ -14,6 +14,7 @@ namespace {
 constexpr ImU32 kOwn   = IM_COL32(90, 210, 255, 255);
 constexpr ImU32 kTruth = IM_COL32(255, 176, 60, 255);
 constexpr ImU32 kBad   = IM_COL32(255, 80, 80, 255);
+constexpr ImU32 kMark  = IM_COL32(255, 240, 90, 255);
 
 view3d::View orbitView(const Settings& o, ImVec2 size) {
     using namespace view3d;
@@ -37,19 +38,48 @@ int runCheck(Poller& poller, double seconds) {
     return s.failedPolls ? 1 : 0;
 }
 
-void drawNode(const Snapshot& s, const std::vector<std::vector<int>>& children, int i, int& selected, float limit) {
+const char* entityOf(const Snapshot& s, int node) {
+    for (const sim::Entity& e : s.raw.entities)
+        if (static_cast<uint32_t>(node) - e.firstNode < e.nodeCount) return e.name;
+    return "?";
+}
+
+void highlight(const view3d::View& view, ImDrawList* dl, const Snapshot& s, int node) {
+    const sim::Vec3 v = view.toView(s.world[node]);
+    if (v.z < view3d::View::kNear) return;
+    const ImVec2 p    = view.toScreen(v);
+    const float  size = ImGui::GetFontSize();
+    char text[64];
+    snprintf(text, sizeof(text), "%s / %s", entityOf(s, node), s.raw.nodes[node].name);
+    dl->AddCircle(p, size * 0.6f, kMark, 0, 2.5f);
+    const ImVec2 at{p.x + size, p.y - size * 1.8f};
+    dl->AddText(ImGui::GetFont(), size * 1.7f, {at.x + 1.5f, at.y + 1.5f}, IM_COL32(0, 0, 0, 255), text);
+    dl->AddText(ImGui::GetFont(), size * 1.7f, at, kMark, text);
+}
+
+struct Tree {
+    const Snapshot&               s;
+    float                         limit;
+    bool                          jump;       // Auswahl aufklappen und in Sicht rollen
+    std::vector<std::vector<int>> children;
+    std::vector<char>             ancestor;   // Vorfahren der Auswahl
+};
+
+void drawNode(const Tree& t, int i, int& selected) {
     ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_DefaultOpen |
                                ImGuiTreeNodeFlags_SpanAvailWidth;
-    if (children[i].empty()) flags |= ImGuiTreeNodeFlags_Leaf;
+    if (t.children[i].empty()) flags |= ImGuiTreeNodeFlags_Leaf;
     if (i == selected) flags |= ImGuiTreeNodeFlags_Selected;
-    const bool bad = s.deviation[i] > limit;
+    if (t.jump && t.ancestor[i]) ImGui::SetNextItemOpen(true);
+    const bool bad = t.s.deviation[i] > t.limit;
     if (bad) ImGui::PushStyleColor(ImGuiCol_Text, kBad);
-    const bool open = ImGui::TreeNodeEx(reinterpret_cast<void*>(static_cast<intptr_t>(i + 1)), flags, "%.20s",
-                                        s.raw.nodes[i].name);
+    const bool open = ImGui::TreeNodeEx(reinterpret_cast<void*>(static_cast<intptr_t>(i + 1)), flags, "%s",
+                                        t.s.raw.nodes[i].name);
     if (bad) ImGui::PopStyleColor();
+    if (t.jump && i == selected) ImGui::SetScrollHereY();
     if (ImGui::IsItemClicked()) selected = i;
     if (open) {
-        for (int c : children[i]) drawNode(s, children, c, selected, limit);
+        for (int c : t.children[i]) drawNode(t, c, selected);
         ImGui::TreePop();
     }
 }
@@ -73,7 +103,8 @@ int main(int argc, char** argv) {
     Settings cfg;
     loadSettings(cfg);
     poller.setThreshold(cfg.thresholdCm / 100);
-    int    selected = 0;
+    int    selected = -1;          // -1 = kein Knoten
+    ImGuiTextFilter search;
     bool   saved = false;
     double noticeUntil = 0;
 
@@ -91,6 +122,7 @@ int main(int argc, char** argv) {
 
         const bool haveData = s.connected && !s.world.empty();
         const float limit   = poller.threshold();
+        if (haveData && selected >= static_cast<int>(s.world.size())) selected = -1;
         const view3d::View view = cfg.simCamera && haveData ? simView(s.raw.block.camera, io.DisplaySize)
                                                            : orbitView(cfg, io.DisplaySize);
         ImDrawList* dl = ImGui::GetBackgroundDrawList();
@@ -102,7 +134,7 @@ int main(int argc, char** argv) {
                     const int  parent = s.raw.nodes[i].parent;
                     const bool bad    = s.deviation[i] > limit;
                     if (parent >= 0) view.line(dl, s.world[parent], s.world[i], kOwn, 2.0f);
-                    view.dotAt(dl, s.world[i], bad ? kBad : kOwn, bad || static_cast<int>(i) == selected ? 6.0f : 2.5f);
+                    view.dotAt(dl, s.world[i], bad ? kBad : kOwn, bad ? 6.0f : 2.5f);
                 }
                 const view3d::Aabb b = view3d::bounds(&s.world[e.firstNode], e.nodeCount, 0.12f);
                 // Echte Box breit darunter, eigene schmal darüber: deckungsgleich heißt richtig gerechnet.
@@ -110,6 +142,8 @@ int main(int argc, char** argv) {
                 if (cfg.boxes) view.box(dl, b, kOwn, 1.5f);
                 if (cfg.names) view.label(dl, {b.lo.x, b.hi.y + 0.1f, b.lo.z}, kOwn, e.name);
             }
+
+        if (haveData && selected >= 0) highlight(view, dl, s, selected);
 
         const float unit = ImGui::GetFontSize();
         ImGui::SetNextWindowPos({12, 12}, ImGuiCond_FirstUseEver);
@@ -157,28 +191,45 @@ int main(int argc, char** argv) {
         ImGui::SetNextWindowSize({unit * 20, io.DisplaySize.y - 24}, ImGuiCond_FirstUseEver);
         ImGui::Begin("Hierarchie");
         if (haveData) {
-            const int count = static_cast<int>(s.world.size());
-            selected = std::clamp(selected, 0, count - 1);
-            const sim::Node& n = s.raw.nodes[selected];
-            const sim::Vec3  w = s.world[selected], t = s.raw.truth[selected];
-            ImGui::Text("Knoten %d: %.20s", selected, n.name);
-            ImGui::Text("Position  %.3f  %.3f  %.3f", n.pos.x, n.pos.y, n.pos.z);
-            ImGui::Text("Rotation  %.3f  %.3f  %.3f  %.3f", n.rot.x, n.rot.y, n.rot.z, n.rot.w);
-            ImGui::Text("Skalierung  %.3f  %.3f  %.3f", n.scale.x, n.scale.y, n.scale.z);
-            ImGui::Text("Welt berechnet  %.3f  %.3f  %.3f", w.x, w.y, w.z);
-            ImGui::Text("Welt sim.exe  %.3f  %.3f  %.3f", t.x, t.y, t.z);
-            ImGui::Text("Abweichung  %.4f mm", s.deviation[selected] * 1000);
+            if (selected >= 0) {
+                const sim::Node& n = s.raw.nodes[selected];
+                const sim::Vec3  w = s.world[selected], t = s.raw.truth[selected];
+                ImGui::Text("Knoten %d: %s / %s", selected, entityOf(s, selected), n.name);
+                ImGui::Text("Position  %.3f  %.3f  %.3f", n.pos.x, n.pos.y, n.pos.z);
+                ImGui::Text("Rotation  %.3f  %.3f  %.3f  %.3f", n.rot.x, n.rot.y, n.rot.z, n.rot.w);
+                ImGui::Text("Skalierung  %.3f  %.3f  %.3f", n.scale.x, n.scale.y, n.scale.z);
+                ImGui::Text("Welt berechnet  %.3f  %.3f  %.3f", w.x, w.y, w.z);
+                ImGui::Text("Welt sim.exe  %.3f  %.3f  %.3f", t.x, t.y, t.z);
+                ImGui::Text("Abweichung  %.4f mm", s.deviation[selected] * 1000);
+            } else {
+                ImGui::TextDisabled("Knoten anklicken oder suchen");
+            }
             ImGui::Separator();
 
-            std::vector<std::vector<int>> children(count);
+            const int count = static_cast<int>(s.world.size());
+            bool jump = false;
+            search.Draw("Suchen", unit * 13);
+            if (search.IsActive()) {
+                ImGui::BeginChild("treffer", {0, unit * 8}, ImGuiChildFlags_Borders);
+                for (int i = 0; i < count; ++i) {
+                    if (!search.PassFilter(s.raw.nodes[i].name)) continue;
+                    char label[80];
+                    snprintf(label, sizeof(label), "%s / %s##%d", entityOf(s, i), s.raw.nodes[i].name, i);
+                    if (ImGui::Selectable(label, i == selected)) { selected = i; jump = true; }
+                }
+                ImGui::EndChild();
+            }
+
+            Tree tree{s, limit, jump, std::vector<std::vector<int>>(count), std::vector<char>(count)};
             for (int i = 0; i < count; ++i)
-                if (s.raw.nodes[i].parent >= 0) children[s.raw.nodes[i].parent].push_back(i);
+                if (s.raw.nodes[i].parent >= 0) tree.children[s.raw.nodes[i].parent].push_back(i);
+            for (int i = selected; i >= 0; i = s.raw.nodes[i].parent) tree.ancestor[i] = i != selected;
             ImGui::BeginChild("baum");
             for (const sim::Entity& e : s.raw.entities) {
-                if (e.nodeCount == 0 || e.firstNode + e.nodeCount > s.world.size()) continue;
+                if (jump && entityOf(s, selected) == e.name) ImGui::SetNextItemOpen(true);
                 if (!ImGui::CollapsingHeader(e.name, ImGuiTreeNodeFlags_DefaultOpen)) continue;
                 for (uint32_t i = e.firstNode; i < e.firstNode + e.nodeCount; ++i)
-                    if (s.raw.nodes[i].parent < 0) drawNode(s, children, static_cast<int>(i), selected, limit);
+                    if (s.raw.nodes[i].parent < 0) drawNode(tree, static_cast<int>(i), selected);
             }
             ImGui::EndChild();
         }
