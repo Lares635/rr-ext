@@ -1,6 +1,12 @@
-// Poll-Thread: liest alle 5 ms, rechnet Weltpositionen und vergleicht sie mit sim.exe.
+// Poll-Thread: liest alle 5 ms, rechnet Weltpositionen und vergleicht sie mit der Quelle.
 #pragma once
+#ifdef TARGET_GAME
+#include "game_reader.h"
+using SourceReader = GameReader;
+#else
 #include "sim_reader.h"
+using SourceReader = SimReader;
+#endif
 #include "transform.h"
 #include <atomic>
 #include <chrono>
@@ -12,7 +18,7 @@
 
 struct Snapshot {
     bool                   connected = false;
-    std::string            status    = "sim.exe läuft nicht";
+    std::string            status    = "Quelle laeuft nicht";
     DWORD                  pid       = 0;
     RawFrame               raw;
     std::vector<sim::Vec3> world;          // vom Inspector berechnet
@@ -43,7 +49,7 @@ private:
     void report(Clock::time_point now);
     void logError(const std::string& text);
 
-    SimReader          reader_;
+    SourceReader       reader_;
     Snapshot           work_;              // nur im Poll-Thread
     std::vector<Mat4>  matrices_;
     Clock::time_point  started_, nextAttach_, nextReport_, nextErrorLog_;
