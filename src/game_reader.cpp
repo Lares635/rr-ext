@@ -65,51 +65,6 @@ uint64_t moduleBaseByRegion(HANDLE proc, const wchar_t* name) {
     return 0;
 }
 
-uint64_t moduleBase(DWORD pid, HANDLE proc, const wchar_t* name) {
-    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, pid);
-    if (snap != INVALID_HANDLE_VALUE) {
-        MODULEENTRY32W me{sizeof(me)};
-        uint64_t found = 0;
-        for (BOOL ok = Module32FirstW(snap, &me); ok; ok = Module32NextW(snap, &me))
-            if (!_wcsicmp(me.szModule, name)) { found = reinterpret_cast<uint64_t>(me.modBaseAddr); break; }
-        CloseHandle(snap);
-        if (found) return found;
-    }
-
-    using NtQIP = LONG (NTAPI*)(HANDLE, ULONG, PVOID, ULONG, PULONG);
-    auto fn = reinterpret_cast<NtQIP>(
-        GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtQueryInformationProcess"));
-    if (fn) {
-        struct PBI { PVOID r1; PVOID Peb; PVOID r2; ULONG_PTR r3; PVOID r4; } pbi{};
-        if (fn(proc, 0, &pbi, sizeof(pbi), nullptr) >= 0 && pbi.Peb) {
-            auto rdq = [&](uint64_t a) {
-                uint64_t v = 0; SIZE_T n = 0;
-                ReadProcessMemory(proc, (LPCVOID)a, &v, 8, &n);
-                return v;
-            };
-            const uint64_t ldr = rdq(reinterpret_cast<uint64_t>(pbi.Peb) + 0x18);
-            if (ldr) {
-                const uint64_t head = ldr + 0x10;
-                uint64_t cur = rdq(head);
-                for (int i = 0; i < 512 && cur && cur != head; ++i) {
-                    const uint64_t base = rdq(cur + 0x30);
-                    uint16_t len = 0; SIZE_T n = 0;
-                    ReadProcessMemory(proc, (LPCVOID)(cur + 0x58), &len, 2, &n);
-                    const uint64_t buf = rdq(cur + 0x60);
-                    const uint16_t chars = static_cast<uint16_t>(len / 2);
-                    if (base && buf && chars && chars < 128) {
-                        wchar_t w[128]{};
-                        ReadProcessMemory(proc, (LPCVOID)buf, w, chars * 2, &n);
-                        if (!_wcsicmp(w, name)) return base;
-                    }
-                    cur = rdq(cur);
-                }
-            }
-        }
-    }
-    return moduleBaseByRegion(proc, name);
-}
-
 } // namespace
 
 bool GameReader::attach(std::string& why) {
@@ -124,6 +79,13 @@ bool GameReader::attach(std::string& why) {
 
     printf("DIAG elevated=%d\n", (int)isElevated());
 
+    HANDLE hq = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, found);
+    if (!hq) { why = "OpenProcess (Query) verweigert"; return false; }
+    const uint64_t mod = moduleBaseByRegion(hq, off::kModuleName);
+    CloseHandle(hq);
+    if (!mod) { why = "GameAssembly.dll nicht auffindbar"; return false; }
+    printf("DIAG Basis=%llX\n", (unsigned long long)mod);
+
     const DWORD masks[] = {PROCESS_VM_READ | PROCESS_QUERY_LIMITED_INFORMATION,
                            PROCESS_VM_READ,
                            PROCESS_ALL_ACCESS};
@@ -134,7 +96,7 @@ bool GameReader::attach(std::string& why) {
         uint8_t pr[4]{};
         SIZE_T g2 = 0;
         SetLastError(0);
-        const BOOL ok = ReadProcessMemory(t, (LPCVOID)0x7FFF72DB0000ull, pr, 4, &g2);
+        const BOOL ok = ReadProcessMemory(t, (LPCVOID)mod, pr, 4, &g2);
         const DWORD e2 = ok ? 0 : GetLastError();
         printf("DIAG Maske %lX: open ok, read=%d err=%lu\n", (unsigned long)m, (int)ok, e2);
         if (ok) { h = t; break; }
@@ -144,14 +106,9 @@ bool GameReader::attach(std::string& why) {
 
     g_proc_handle = h;
     process_.reset(h);
-    pid_ = found; frame_ = 0; misses_ = 0;
+    pid_ = found; base_ = mod; frame_ = 0; misses_ = 0;
 
-    const uint64_t mod = moduleBase(found, h, off::kModuleName);
-    if (!mod) { detach(); why = "GameAssembly.dll nicht auffindbar"; return false; }
-    base_ = mod;
-
-    printf("DIAG Basis=%llX Welt=%llX Kamera=%llX\n",
-           (unsigned long long)base_,
+    printf("DIAG Welt=%llX Kamera=%llX\n",
            (unsigned long long)ptr(base_ + off::SF_WORLD_ENTITIES),
            (unsigned long long)ptr(base_ + off::SF_CAMERA));
     return true;
