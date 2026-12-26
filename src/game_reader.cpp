@@ -122,50 +122,36 @@ bool GameReader::attach(std::string& why) {
     CloseHandle(snap);
     if (!found) { why = "ROB RUN.exe laeuft nicht"; return false; }
 
-    HANDLE h = OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION |
-                           PROCESS_QUERY_LIMITED_INFORMATION, FALSE, found);
-    const DWORD openErr = h ? 0 : GetLastError();
-    if (!h) { why = "OpenProcess verweigert - als Administrator starten"; return false; }
+    printf("DIAG elevated=%d\n", (int)isElevated());
 
-    const uint64_t mod = moduleBase(found, h, off::kModuleName);
-    if (!mod) { CloseHandle(h); why = "GameAssembly.dll nicht auffindbar"; return false; }
+    const DWORD masks[] = {PROCESS_VM_READ | PROCESS_QUERY_LIMITED_INFORMATION,
+                           PROCESS_VM_READ,
+                           PROCESS_ALL_ACCESS};
+    HANDLE h = nullptr;
+    for (DWORD m : masks) {
+        HANDLE t = OpenProcess(m, FALSE, found);
+        if (!t) { printf("DIAG Maske %lX: open err=%lu\n", (unsigned long)m, GetLastError()); continue; }
+        uint8_t pr[4]{};
+        SIZE_T g2 = 0;
+        SetLastError(0);
+        const BOOL ok = ReadProcessMemory(t, (LPCVOID)0x7FFF72DB0000ull, pr, 4, &g2);
+        const DWORD e2 = ok ? 0 : GetLastError();
+        printf("DIAG Maske %lX: open ok, read=%d err=%lu\n", (unsigned long)m, (int)ok, e2);
+        if (ok) { h = t; break; }
+        CloseHandle(t);
+    }
+    if (!h) { why = "kein Lese-Zugriff - Handle wird gefiltert"; return false; }
 
     g_proc_handle = h;
     process_.reset(h);
-    pid_ = found; base_ = mod; frame_ = 0; misses_ = 0;
+    pid_ = found; frame_ = 0; misses_ = 0;
 
-    uint8_t probe[4]{};
-    SIZE_T got = 0;
-    SetLastError(0);
-    BOOL okRead = ReadProcessMemory(h, (LPCVOID)base_, probe, 4, &got);
-    DWORD readErr = okRead ? 0 : GetLastError();
+    const uint64_t mod = moduleBase(found, h, off::kModuleName);
+    if (!mod) { detach(); why = "GameAssembly.dll nicht auffindbar"; return false; }
+    base_ = mod;
 
-    if (!okRead && readErr == 5) {
-        // Zweiter Versuch mit vollen Rechten
-        detach();
-        HANDLE h2 = OpenProcess(PROCESS_ALL_ACCESS, FALSE, found);
-        if (h2) {
-            g_proc_handle = h2;
-            process_.reset(h2);
-            base_ = mod;
-            SetLastError(0);
-            okRead = ReadProcessMemory(h2, (LPCVOID)base_, probe, 4, &got);
-            readErr = okRead ? 0 : GetLastError();
-            printf("DIAG zweiter Versuch mit ALL_ACCESS readOk=%d err=%lu\n", (int)okRead, readErr);
-        } else {
-            printf("DIAG ALL_ACCESS verweigert err=%lu\n", GetLastError());
-            g_proc_handle = h;
-            process_.reset(h);
-            base_ = mod;
-        }
-    }
-
-    MEMORY_BASIC_INFORMATION mb{};
-    VirtualQueryEx(g_proc_handle, (LPCVOID)base_, &mb, sizeof(mb));
-    printf("DIAG elevated=%d openErr=%lu Basis=%llX readOk=%d err=%lu protect=%lX\n",
-           (int)isElevated(), openErr, (unsigned long long)base_, (int)okRead, readErr,
-           (unsigned long)mb.Protect);
-    printf("DIAG Welt=%llX Kamera=%llX\n",
+    printf("DIAG Basis=%llX Welt=%llX Kamera=%llX\n",
+           (unsigned long long)base_,
            (unsigned long long)ptr(base_ + off::SF_WORLD_ENTITIES),
            (unsigned long long)ptr(base_ + off::SF_CAMERA));
     return true;
