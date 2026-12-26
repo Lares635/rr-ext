@@ -1,0 +1,460 @@
+﻿
+> dump.cs:343235:// Namespace: Game.Start
+  dump.cs:343236:public class Options : ScriptableObject // TypeDefIndex: 5914
+  dump.cs:343237:{
+  dump.cs:343238:	// Fields
+  dump.cs:343239:	[SerializeField]
+  dump.cs:343240:	public bool UseRemoteServer; // 0x18
+  dump.cs:343241:	[SerializeField]
+> dump.cs:364433:// Namespace: Game.Locations
+  dump.cs:364434:public static class HidingObjectsTriggerZonesSpatialStruct // TypeDefIndex: 6485
+  dump.cs:364435:{
+  dump.cs:364436:	// Fields
+  dump.cs:364437:	private static vzi ilel; // 0x0
+  dump.cs:364438:
+  dump.cs:364439:	// Methods
+> dump.cs:366833:// Namespace: Game.Locations.RustlingBushes
+  dump.cs:366834:public static class RustlingBushesTriggerZonesSpatialStruct // TypeDefIndex: 6506
+  dump.cs:366835:{
+  dump.cs:366836:	// Fields
+  dump.cs:366837:	private static vzi ilop; // 0x0
+  dump.cs:366838:
+  dump.cs:366839:	// Methods
+> dump.cs:367260:// Namespace: Game.Locations.DamageZones
+  dump.cs:367261:public static class DamageZonesTriggerZonesSpatialStruct // TypeDefIndex: 6514
+  dump.cs:367262:{
+  dump.cs:367263:	// Fields
+  dump.cs:367264:	private static vzi ilkr; // 0x0
+  dump.cs:367265:
+  dump.cs:367266:	// Methods
+> dump.cs:443393:// Namespace: Game.Battle.Locations.BreakableEffects
+  dump.cs:443394:public static class BreakableEffectTriggerZonesSpatialStruct // TypeDefIndex: 8250
+  dump.cs:443395:{
+  dump.cs:443396:	// Fields
+  dump.cs:443397:	private static vzi iqvo; // 0x0
+  dump.cs:443398:
+  dump.cs:443399:	// Methods
+> dump.cs:483835:// Namespace: Game.Battle.Car.Stats
+  dump.cs:483836:[Obfuscation(Exclude = True)]
+  dump.cs:483837:public enum CarStatsWheelsDebugTextType // TypeDefIndex: 9244
+  dump.cs:483838:{
+  dump.cs:483839:	// Fields
+  dump.cs:483840:	public int value__; // 0x0
+  dump.cs:483841:	public const CarStatsWheelsDebugTextType None = 0;
+> dump.cs:483849:// Namespace: Game.Battle.Car.Stats
+  dump.cs:483850:[Obfuscation(Exclude = True)]
+  dump.cs:483851:public enum CarStatsWheelsDebugDrawType // TypeDefIndex: 9245
+  dump.cs:483852:{
+  dump.cs:483853:	// Fields
+  dump.cs:483854:	public int value__; // 0x0
+  dump.cs:483855:	public const CarStatsWheelsDebugDrawType None = 0;
+> dump.cs:485636:// Namespace: Game.Battle.Entities.Vehicles.Stats.Models
+  dump.cs:485637:[Obfuscation(Exclude = True)]
+  dump.cs:485638:public enum VehicleStatsDebugDrawType // TypeDefIndex: 9296
+  dump.cs:485639:{
+  dump.cs:485640:	// Fields
+  dump.cs:485641:	public int value__; // 0x0
+  dump.cs:485642:	public const VehicleStatsDebugDrawType None = 0;
+> dump.cs:494755:// Namespace: Game.Battle.Entities.Plot.CashLoot
+  dump.cs:494756:public static class CashZoneSpatialStruct // TypeDefIndex: 9541
+  dump.cs:494757:{
+  dump.cs:494758:	// Fields
+  dump.cs:494759:	private static vzi bvnu; // 0x0
+  dump.cs:494760:
+  dump.cs:494761:	// Methods
+> dump.cs:524770:// Namespace: Game.Battle.Entities.BattleCharacter
+  dump.cs:524771:public class StateEventBehavior : StateMachineBehaviour // TypeDefIndex: 10410
+  dump.cs:524772:{
+  dump.cs:524773:	// Fields
+  dump.cs:524774:	[SerializeField]
+  dump.cs:524775:	private tnd.tng _state; // 0x18
+  dump.cs:524776:	[SerializeField]
+> dump.cs:594524:// Namespace: Game.Battle.AnimationStateSync
+  dump.cs:594525:public class SynchronizeTimeBetweenStatesBehavior : StateMachineBehaviour, ISerializationCallbackReceiver // 
+TypeDefIndex: 12164
+  dump.cs:594526:{
+  dump.cs:594527:	// Fields
+  dump.cs:594528:	[SerializeField]
+  dump.cs:594529:	private pap.pah _layer; // 0x18
+  dump.cs:594530:	[SerializeField]
+> dump.cs:594579:// Namespace: Game.Battle.AnimationRandomizer
+  dump.cs:594580:public class AnimationRandomizer : StateMachineBehaviour, ISerializationCallbackReceiver // TypeDefIndex: 12165
+  dump.cs:594581:{
+  dump.cs:594582:	// Fields
+  dump.cs:594583:	[SerializeField]
+  dump.cs:594584:	private paj _randomizerSettings; // 0x18
+  dump.cs:594585:	[SerializeField]
+> dump.cs:632306:// Namespace: Game.Rendering
+  dump.cs:632307:[Extension]
+  dump.cs:632308:public static class URPExtensions // TypeDefIndex: 12801
+  dump.cs:632309:{
+  dump.cs:632310:	// Fields
+  dump.cs:632311:	private const string vywg = "m_RendererDataList";
+  dump.cs:632312:	private static readonly Dictionary<string, FieldInfo> vywx; // 0x0
+> dump.cs:632613:// Namespace: Game.Rendering.WaterRendererFeature
+  dump.cs:632614:public class WaterRendererFeature : ScriptableRendererFeature // TypeDefIndex: 12807
+  dump.cs:632615:{
+  dump.cs:632616:	// Fields
+  dump.cs:632617:	public const string WaterDepthOnlyTextureName = "_WaterDepthOnlyTexture";
+  dump.cs:632618:	public static readonly int WaterDepthOnlyTextureID; // 0x0
+  dump.cs:632619:	[SerializeField]
+> dump.cs:632715:// Namespace: Game.Rendering.WaterEffects
+  dump.cs:632716:public class WaterEffectsFeature : ScriptableRendererFeature // TypeDefIndex: 12812
+  dump.cs:632717:{
+  dump.cs:632718:	// Fields
+  dump.cs:632719:	private const float _maxReceiverDistance = 50;
+  dump.cs:632720:	public tbo Settings; // 0x20
+  dump.cs:632721:	private tbw _waterEffectsSimulationPass; // 0x28
+> dump.cs:633278:// Namespace: Game.Rendering.UIBlur
+  dump.cs:633279:public class UIBlurRenderFeature : ScriptableRendererFeature // TypeDefIndex: 12826
+  dump.cs:633280:{
+  dump.cs:633281:	// Fields
+  dump.cs:633282:	public static int BlurReceiversCount; // 0x0
+  dump.cs:633283:	[SerializeField]
+  dump.cs:633284:	private UIBlurRenderFeature.tbm _settings; // 0x20
+> dump.cs:633524:// Namespace: Game.Rendering.TransparentMotionVectors
+  dump.cs:633525:public class TransparentMotionVectorsFeature : ScriptableRendererFeature // TypeDefIndex: 12835
+  dump.cs:633526:{
+  dump.cs:633527:	// Fields
+  dump.cs:633528:	private tvy _depthPostPass; // 0x20
+  dump.cs:633529:	private tva _motionVectorsPass; // 0x28
+  dump.cs:633530:	private List<MotionBlurRendererFeature> _motionBlurRendererFeatures; // 0x30
+> dump.cs:633623:// Namespace: Game.Rendering.SmokeScreenEffect
+  dump.cs:633624:public class SmokeScreenFeature : ScriptableRendererFeature, ISerializationCallbackReceiver // TypeDefIndex: 12839
+  dump.cs:633625:{
+  dump.cs:633626:	// Fields
+  dump.cs:633627:	[SerializeField]
+  dump.cs:633628:	private tvr _settings; // 0x20
+  dump.cs:633629:	private Material _smokeScreenMaterial; // 0x28
+> dump.cs:634080:// Namespace: Game.Rendering.SkyboxClouds
+  dump.cs:634081:public class SkyboxCloudsRendererFeature : ScriptableRendererFeature // TypeDefIndex: 12855
+  dump.cs:634082:{
+  dump.cs:634083:	// Fields
+  dump.cs:634084:	[SerializeField]
+  dump.cs:634085:	private SkyboxCloudsRendererFeature.tvm _settings; // 0x20
+  dump.cs:634086:	private tvj _skyboxCloudsRenderPass; // 0x28
+> dump.cs:634122:// Namespace: Game.Rendering.SceneTextureProvider
+  dump.cs:634123:public class SceneTextureProviderRenderFeature : ScriptableRendererFeature // TypeDefIndex: 12857
+  dump.cs:634124:{
+  dump.cs:634125:	// Fields
+  dump.cs:634126:	private tas _pass; // 0x20
+  dump.cs:634127:
+  dump.cs:634128:	// Methods
+> dump.cs:634567:// Namespace: Game.Rendering.SDFEffects
+  dump.cs:634568:public class SDFEffectsFeature : ScriptableRendererFeature // TypeDefIndex: 12871
+  dump.cs:634569:{
+  dump.cs:634570:	// Fields
+  dump.cs:634571:	public RenderPassEvent PassEvent; // 0x20
+  dump.cs:634572:	public ComputeShader SDFEffectGridShader; // 0x28
+  dump.cs:634573:	private tac _gridPass; // 0x30
+> dump.cs:635434:// Namespace: Game.Rendering.OutZones
+  dump.cs:635435:public class OutZonesRendererFeature : ScriptableRendererFeature // TypeDefIndex: 12888
+  dump.cs:635436:{
+  dump.cs:635437:	// Fields
+  dump.cs:635438:	private static readonly int _playerPositionWsId; // 0x0
+  dump.cs:635439:	private OutZonesVolumeComponent _volumeComponent; // 0x20
+  dump.cs:635440:	private tzd _outZonesRenderPass; // 0x28
+> dump.cs:635506:// Namespace: Game.Rendering.OutZones
+  dump.cs:635507:public static class OutZonesStencilViewHolder // TypeDefIndex: 12890
+  dump.cs:635508:{
+  dump.cs:635509:	// Fields
+  dump.cs:635510:	private static readonly List<tze> vizz; // 0x0
+  dump.cs:635511:	private static bool vizl; // 0x8
+  dump.cs:635512:
+> dump.cs:635542:// Namespace: Game.Rendering.OutZones
+  dump.cs:635543:[VolumeComponentMenu("Kefir/OutZones")]
+  dump.cs:635544:public class OutZonesVolumeComponent : VolumeComponent, IPostProcessComponent // TypeDefIndex: 12892
+  dump.cs:635545:{
+  dump.cs:635546:	// Fields
+  dump.cs:635547:	public OutZonesVolumeComponent.tzy Material; // 0x38
+  dump.cs:635548:	public Vector2Parameter ZoneCenterXZ; // 0x40
+> dump.cs:635580:// Namespace: Game.Rendering.GrassEffects
+  dump.cs:635581:public class GrassEffectFeature : ScriptableRendererFeature // TypeDefIndex: 12894
+  dump.cs:635582:{
+  dump.cs:635583:	// Fields
+  dump.cs:635584:	[SerializeField]
+  dump.cs:635585:	private GrassEffectFeature.tzi _settings; // 0x20
+  dump.cs:635586:	private tzz _gridPass; // 0x28
+> dump.cs:635744:// Namespace: Game.Rendering.CopySceneColor
+  dump.cs:635745:public class CopySceneColorRenderFeature : ScriptableRendererFeature // TypeDefIndex: 12900
+  dump.cs:635746:{
+  dump.cs:635747:	// Fields
+  dump.cs:635748:	private tzo _copySceneColorRenderPass; // 0x20
+  dump.cs:635749:
+  dump.cs:635750:	// Methods
+> dump.cs:635809:// Namespace: Game.Rendering.CloudsShadow
+  dump.cs:635810:public class CloudsShadowRenderFeature : ScriptableRendererFeature // TypeDefIndex: 12904
+  dump.cs:635811:{
+  dump.cs:635812:	// Fields
+  dump.cs:635813:	[SerializeField]
+  dump.cs:635814:	private CloudsShadowRenderFeature.tzk _settings; // 0x20
+  dump.cs:635815:	private tzh _cloudsShadowRenderPass; // 0x28
+> dump.cs:635954:// Namespace: Game.Rendering.BlindedEffect
+  dump.cs:635955:public class BlindedRendererFeature : ScriptableRendererFeature, ISerializationCallbackReceiver // TypeDefIndex: 12909
+  dump.cs:635956:{
+  dump.cs:635957:	// Fields
+  dump.cs:635958:	[SerializeField]
+  dump.cs:635959:	public tzt _settings; // 0x20
+  dump.cs:635960:	private tzp _pass; // 0x28
+> dump.cs:636091:// Namespace: Game.Rendering.AmbientProbe
+  dump.cs:636092:public static class AmbientProbeMarker // TypeDefIndex: 12915
+  dump.cs:636093:{
+  dump.cs:636094:	// Fields
+  dump.cs:636095:	private const float vikn = 1024;
+  dump.cs:636096:	private static readonly int vikh; // 0x0
+  dump.cs:636097:	private static Vector4 vikp; // 0x4
+> dump.cs:638662:// Namespace: Game.Common
+  dump.cs:638663:public class ResolutionViewDescription : ScriptableObject, ISerializationCallbackReceiver // TypeDefIndex: 12956
+  dump.cs:638664:{
+  dump.cs:638665:	// Fields
+  dump.cs:638666:	[SerializeField]
+  dump.cs:638667:	private List<Vector2Int> _resolutions; // 0x18
+  dump.cs:638668:	private readonly Dictionary<string, Vector2Int> _resolutionsDict; // 0x20
+> dump.cs:640331:// Namespace: Game.Battle
+  dump.cs:640332:public class LoadingScreenTipDescriptions : ScriptableObject // TypeDefIndex: 12971
+  dump.cs:640333:{
+  dump.cs:640334:	// Fields
+  dump.cs:640335:	[CompilerGenerated]
+  dump.cs:640336:	[SerializeField]
+  dump.cs:640337:	private float <TipUpdateTime>k__BackingField; // 0x18
+> dump.cs:650198:// Namespace: Game.Global
+  dump.cs:650199:public class BuiltInScreenContent : ScriptableObject, ISerializationCallbackReceiver // TypeDefIndex: 13138
+  dump.cs:650200:{
+  dump.cs:650201:	// Fields
+  dump.cs:650202:	[SerializeField]
+  dump.cs:650203:	private GameObject _serverShutdownNotification; // 0x18
+  dump.cs:650204:	[SerializeField]
+> dump.cs:650976:// Namespace: Game.Global
+  dump.cs:650977:public class GameLoadingStepsViewDescription : ScriptableObject, ISerializationCallbackReceiver // TypeDefIndex: 13152
+  dump.cs:650978:{
+  dump.cs:650979:	// Fields
+  dump.cs:650980:	[SerializeField]
+  dump.cs:650981:	private List<ttj> _startLoadingSteps; // 0x18
+  dump.cs:650982:	[SerializeField]
+> dump.cs:652513:// Namespace: Game.Global
+  dump.cs:652514:public class LoadingScreenBackgroundsViewDescription : ScriptableObject // TypeDefIndex: 13166
+  dump.cs:652515:{
+  dump.cs:652516:	// Fields
+  dump.cs:652517:	[CompilerGenerated]
+  dump.cs:652518:	[SerializeField]
+  dump.cs:652519:	private Sprite <DefaultBackground>k__BackingField; // 0x18
+> dump.cs:653101:// Namespace: Game.Global
+  dump.cs:653102:public class NicknameValidationDescription : ScriptableObject // TypeDefIndex: 13183
+  dump.cs:653103:{
+  dump.cs:653104:	// Fields
+  dump.cs:653105:	[SerializeField]
+  dump.cs:653106:	private puq _empty; // 0x18
+  dump.cs:653107:	[SerializeField]
+> dump.cs:656063:// Namespace: Game.Global
+  dump.cs:656064:public class RegionClusterViewDescriptions : vry<gmg, tjw> // TypeDefIndex: 13255
+  dump.cs:656065:{
+  dump.cs:656066:	// Fields
+  dump.cs:656067:	[CompilerGenerated]
+  dump.cs:656068:	[SerializeField]
+  dump.cs:656069:	private vli<gmg> <FallbackRegion>k__BackingField; // 0x28
+> dump.cs:664451:// Namespace: Game.Global.Tattoo.Effects
+  dump.cs:664452:[ExecuteAlways]
+  dump.cs:664453:[DisallowMultipleComponent]
+  dump.cs:664454:public sealed class TattooSurfaceSweat : MonoBehaviour // TypeDefIndex: 13435
+  dump.cs:664455:{
+  dump.cs:664456:	// Fields
+  dump.cs:664457:	private static readonly ProfilerMarker vzhy; // 0x0
+> dump.cs:668788:// Namespace: Game.Global.Social
+  dump.cs:668789:public class SocialSettingsPreset : ScriptableObject // TypeDefIndex: 13534
+  dump.cs:668790:{
+  dump.cs:668791:	// Fields
+  dump.cs:668792:	[CompilerGenerated]
+  dump.cs:668793:	[SerializeField]
+  dump.cs:668794:	private bool <AutoApplyEnterToLocationInvite>k__BackingField; // 0x18
+> dump.cs:674978:// Namespace: Game.Global.Settings
+  dump.cs:674979:public class AdvancedGameSettings : ScriptableObject // TypeDefIndex: 13622
+  dump.cs:674980:{
+  dump.cs:674981:	// Fields
+  dump.cs:674982:	[CompilerGenerated]
+  dump.cs:674983:	[SerializeField]
+  dump.cs:674984:	private pmr <RenderersCullingCommonSettings>k__BackingField; // 0x18
+> dump.cs:676109:// Namespace: Game.Global.Settings
+  dump.cs:676110:[Obfuscation(Exclude = True)]
+  dump.cs:676111:public enum GlobalTextureMipmapLimitSetting // TypeDefIndex: 13635
+  dump.cs:676112:{
+  dump.cs:676113:	// Fields
+  dump.cs:676114:	public int value__; // 0x0
+  dump.cs:676115:	public const GlobalTextureMipmapLimitSetting High = 0;
+> dump.cs:677330:// Namespace: Game.Global.Settings
+  dump.cs:677331:public class GameSettingsPreset : ScriptableObject // TypeDefIndex: 13638
+  dump.cs:677332:{
+  dump.cs:677333:	// Fields
+  dump.cs:677334:	[CompilerGenerated]
+  dump.cs:677335:	[SerializeField]
+  dump.cs:677336:	[Range(0,1, 1)]
+> dump.cs:677746:// Namespace: Game.Global.Settings
+  dump.cs:677747:public class GraphicsSettingsPreset : ScriptableObject // TypeDefIndex: 13639
+  dump.cs:677748:{
+  dump.cs:677749:	// Fields
+  dump.cs:677750:	[CompilerGenerated]
+  dump.cs:677751:	[SerializeField]
+  dump.cs:677752:	private AnisotropicFiltering <AnisotropicFiltering>k__BackingField; // 0x18
+> dump.cs:678137:// Namespace: Game.Global.Settings
+  dump.cs:678138:public class GrassQualityPresetViewDescriptions : vry<wra, wrz> // TypeDefIndex: 13641
+  dump.cs:678139:{
+  dump.cs:678140:	// Methods
+  dump.cs:678141:
+  dump.cs:678142:	// RVA: 0x368D9B0 Offset: 0x368BFB0 VA: 0x18368D9B0
+  dump.cs:678143:	public void .ctor() { }
+> dump.cs:678956:// Namespace: Game.Global.Settings
+  dump.cs:678957:public class RenderersCullingPresetViewDescriptions : vry<wrh, wrp> // TypeDefIndex: 13651
+  dump.cs:678958:{
+  dump.cs:678959:	// Methods
+  dump.cs:678960:
+  dump.cs:678961:	// RVA: 0x368D9F0 Offset: 0x368BFF0 VA: 0x18368D9F0
+  dump.cs:678962:	public void .ctor() { }
+> dump.cs:680731:// Namespace: Game.Global.Settings
+  dump.cs:680732:public class SettingsPreset : ScriptableObject // TypeDefIndex: 13662
+  dump.cs:680733:{
+  dump.cs:680734:	// Fields
+  dump.cs:680735:	[CompilerGenerated]
+  dump.cs:680736:	[SerializeField]
+  dump.cs:680737:	private GameSettingsPreset <GameSettings>k__BackingField; // 0x18
+> dump.cs:681330:// Namespace: Game.Global.Settings
+  dump.cs:681331:public class ShadowQualityPresetViewDescriptions : vry<wov, woa> // TypeDefIndex: 13670
+  dump.cs:681332:{
+  dump.cs:681333:	// Methods
+  dump.cs:681334:
+  dump.cs:681335:	// RVA: 0x36ACDB0 Offset: 0x36AB3B0 VA: 0x1836ACDB0
+  dump.cs:681336:	public void .ctor() { }
+> dump.cs:681397:// Namespace: Game.Global.Settings
+  dump.cs:681398:public class SoundLocalizationViewDescription : vry<woz, wol> // TypeDefIndex: 13673
+  dump.cs:681399:{
+  dump.cs:681400:	// Methods
+  dump.cs:681401:
+  dump.cs:681402:	// RVA: 0x36ACDF0 Offset: 0x36AB3F0 VA: 0x1836ACDF0
+  dump.cs:681403:	public void .ctor() { }
+> dump.cs:681618:// Namespace: Game.Global.Settings
+  dump.cs:681619:public class WaterQualityPresetViewDescriptions : vry<won, woh> // TypeDefIndex: 13680
+  dump.cs:681620:{
+  dump.cs:681621:	// Methods
+  dump.cs:681622:
+  dump.cs:681623:	// RVA: 0x36ACEA0 Offset: 0x36AB4A0 VA: 0x1836ACEA0
+  dump.cs:681624:	public void .ctor() { }
+> dump.cs:682365:// Namespace: Game.Global.Settings.VoiceChat
+  dump.cs:682366:public class VoiceChatSettingsPreset : ScriptableObject // TypeDefIndex: 13704
+  dump.cs:682367:{
+  dump.cs:682368:	// Fields
+  dump.cs:682369:	[CompilerGenerated]
+  dump.cs:682370:	[SerializeField]
+  dump.cs:682371:	private wko <Mode>k__BackingField; // 0x18
+> dump.cs:682462:// Namespace: Game.Global.Settings.Tutorial
+  dump.cs:682463:public class TutorialSettingsPreset : ScriptableObject // TypeDefIndex: 13705
+  dump.cs:682464:{
+  dump.cs:682465:	// Fields
+  dump.cs:682466:	[CompilerGenerated]
+  dump.cs:682467:	[SerializeField]
+  dump.cs:682468:	private bool <ShowInfoHints>k__BackingField; // 0x18
+> dump.cs:682508:// Namespace: Game.Global.Settings.PerformanceInfo
+  dump.cs:682509:public class PerformanceInfoSettingsPreset : ScriptableObject // TypeDefIndex: 13707
+  dump.cs:682510:{
+  dump.cs:682511:	// Fields
+  dump.cs:682512:	[CompilerGenerated]
+  dump.cs:682513:	[SerializeField]
+  dump.cs:682514:	private wkk <PerformanceInfoSettings>k__BackingField; // 0x18
+> dump.cs:682593:// Namespace: Game.Global.Settings.BattleAssistance
+  dump.cs:682594:public class BattleAssistanceSettingsPreset : ScriptableObject // TypeDefIndex: 13708
+  dump.cs:682595:{
+  dump.cs:682596:	// Fields
+  dump.cs:682597:	[CompilerGenerated]
+  dump.cs:682598:	[SerializeField]
+  dump.cs:682599:	private bool <IsAimAssistEnabled>k__BackingField; // 0x18
+> dump.cs:682916:// Namespace: Game.Global.ServerShutdownNotifications
+  dump.cs:682917:public class ServerShutdownNotificationsViewDescription : ScriptableObject, ISerializationCallbackReceiver // 
+TypeDefIndex: 13720
+  dump.cs:682918:{
+  dump.cs:682919:	// Fields
+  dump.cs:682920:	[CompilerGenerated]
+  dump.cs:682921:	[SerializeField]
+  dump.cs:682922:	private LocalizedString <HoursLocalizedString>k__BackingField; // 0x18
+> dump.cs:698377:// Namespace: Game.Global.ModalDialog
+  dump.cs:698378:public static class BadNameValidationRules // TypeDefIndex: 14041
+  dump.cs:698379:{
+  dump.cs:698380:	// Fields
+  dump.cs:698381:	private static readonly HashSet<string> vuwv; // 0x0
+  dump.cs:698382:	private static readonly Regex vuwa; // 0x8
+  dump.cs:698383:	private static readonly Regex vuwz; // 0x10
+> dump.cs:698745:// Namespace: Game.Global.ModalDialog
+  dump.cs:698746:public sealed class NotifyValidator : MulticastDelegate // TypeDefIndex: 14047
+  dump.cs:698747:{
+  dump.cs:698748:	// Methods
+  dump.cs:698749:
+  dump.cs:698750:	// RVA: 0x2A24AD0 Offset: 0x2A230D0 VA: 0x182A24AD0
+  dump.cs:698751:	public void .ctor(object object, IntPtr method) { }
+> dump.cs:707647:// Namespace: Game.Global.LocalizeTimelineEventTrack
+  dump.cs:707648:public class LocalizeTimelineEventBehaviour : PlayableBehaviour // TypeDefIndex: 14212
+  dump.cs:707649:{
+  dump.cs:707650:	// Fields
+  dump.cs:707651:	private GameObject vnwu; // 0x10
+  dump.cs:707652:	private AkCallbackManager.EventCallback vnwn; // 0x18
+  dump.cs:707653:	private bool vnwh; // 0x20
+> dump.cs:707692:// Namespace: Game.Global.LocalizeTimelineEventTrack
+  dump.cs:707693:public class LocalizeTimelineEventClip : PlayableAsset, ITimelineClipAsset // TypeDefIndex: 14213
+  dump.cs:707694:{
+  dump.cs:707695:	// Fields
+  dump.cs:707696:	[SerializeField]
+  dump.cs:707697:	private Event vnwc; // 0x18
+  dump.cs:707698:	[SerializeField]
+> dump.cs:707751:// Namespace: Game.Global.LocalizeTimelineEventTrack
+  dump.cs:707752:[TrackColor(0,855, 0,862, 0,3)]
+  dump.cs:707753:[TrackClipType(typeof(LocalizeTimelineEventClip))]
+  dump.cs:707754:[TrackBindingType(typeof(GameObject))]
+  dump.cs:707755:public class LocalizeTimelineEventTrack : TrackAsset // TypeDefIndex: 14215
+  dump.cs:707756:{
+  dump.cs:707757:	// Methods
+> dump.cs:707936:// Namespace: Game.Global.Localization
+  dump.cs:707937:public class BuiltInLocalization : ScriptableObject, ISerializationCallbackReceiver // TypeDefIndex: 14217
+  dump.cs:707938:{
+  dump.cs:707939:	// Fields
+  dump.cs:707940:	[SerializeField]
+  dump.cs:707941:	private LocalizedString _missing; // 0x18
+  dump.cs:707942:	[CompilerGenerated]
+> dump.cs:770332:// Namespace: Game.Global.Chat
+  dump.cs:770333:public class BadWordsPostprocessorViewDescription : ScriptableObject // TypeDefIndex: 15455
+  dump.cs:770334:{
+  dump.cs:770335:	// Fields
+  dump.cs:770336:	[SerializeField]
+  dump.cs:770337:	private string _replacement; // 0x18
+  dump.cs:770338:	[SerializeField]
+> dump.cs:771485:// Namespace: Game.Global.Chat
+  dump.cs:771486:public class ChatSettingsPreset : ScriptableObject // TypeDefIndex: 15462
+  dump.cs:771487:{
+  dump.cs:771488:	// Fields
+  dump.cs:771489:	[CompilerGenerated]
+  dump.cs:771490:	[SerializeField]
+  dump.cs:771491:	private jvv <GeneralChatDuplicationOption>k__BackingField; // 0x18
+> dump.cs:783579:// Namespace: Game.Global.Ban
+  dump.cs:783580:public class BanReasonViewDescriptions : vry<eaz, joq> // TypeDefIndex: 15726
+  dump.cs:783581:{
+  dump.cs:783582:	// Fields
+  dump.cs:783583:	[CompilerGenerated]
+  dump.cs:783584:	[SerializeField]
+  dump.cs:783585:	private pup.puh<long, string> <Description>k__BackingField; // 0x28
+> dump.cs:817877:// Namespace: Game.Global.Party
+  dump.cs:817878:public class PartyMemberPanelView // TypeDefIndex: 15901
+  dump.cs:817879:{}
+  dump.cs:817880:
+  dump.cs:817881:// Namespace: 
+  dump.cs:817882:internal class <Module> // TypeDefIndex: 15902
+  dump.cs:817883:{}
+> dump.cs:2007174:// Namespace: Game.Start
+  dump.cs:2007175:[vam(1)]
+  dump.cs:2007176:[vaj(0)]
+  dump.cs:2007177:[Obfuscation(Exclude = True)]
+  dump.cs:2007178:public abstract class StartGameError : IEquatable<StartGameError> // TypeDefIndex: 34110
+  dump.cs:2007179:{
+  dump.cs:2007180:	// Properties
+> dump.cs:2007253:// Namespace: Game.Start
+  dump.cs:2007254:[Obfuscation(Exclude = True)]
+  dump.cs:2007255:public enum StartGameErrorCode // TypeDefIndex: 34112
+  dump.cs:2007256:{
+  dump.cs:2007257:	// Fields
+  dump.cs:2007258:	public int value__; // 0x0
+  dump.cs:2007259:	public const StartGameErrorCode None = 0;
+
+
