@@ -3,8 +3,15 @@
 #pragma once
 #include "sim_layout.h"
 #include <windows.h>
+#include <memory>
 #include <string>
 #include <vector>
+
+struct HandleCloser {
+    using pointer = HANDLE;
+    void operator()(HANDLE h) const { CloseHandle(h); }
+};
+using UniqueHandle = std::unique_ptr<void, HandleCloser>;
 
 struct RawFrame {
     sim::Block               block{};
@@ -17,10 +24,9 @@ enum class ReadResult { Ok, Torn, Lost };
 
 class SimReader {
 public:
-    ~SimReader() { detach(); }
     bool       attach(std::string& why);
     void       detach();
-    bool       attached() const { return process_ != nullptr; }
+    bool       attached() const { return static_cast<bool>(process_); }
     DWORD      pid() const { return pid_; }
     ReadResult read(RawFrame& out, uint32_t& retries);
 
@@ -32,7 +38,7 @@ private:
     }
     uint64_t findBlock(uint64_t moduleBase) const;
 
-    HANDLE   process_ = nullptr;
-    DWORD    pid_     = 0;
-    uint64_t block_   = 0;
+    UniqueHandle process_;
+    DWORD        pid_   = 0;
+    uint64_t     block_ = 0;
 };
