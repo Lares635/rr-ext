@@ -28,7 +28,13 @@ target_compile_options(common PUBLIC /W4 /utf-8 /permissive- /MP)
 add_executable(sim WIN32 src/sim_main.cpp src/scene.cpp)
 target_link_libraries(sim PRIVATE common)
 
-# Konsolenprogramm: die Abweichung läuft in der Konsole mit, das Fenster kommt dazu.
+# Konsolenprogramm: die Abweichung laeuft in der Konsole mit, das Fenster kommt dazu.
 add_executable(inspector src/inspector_main.cpp src/sim_reader.cpp src/poller.cpp
     src/settings.cpp)
 target_link_libraries(inspector PRIVATE common winmm)
+
+# Gegen das echte Spiel: gleicher Inspector, andere Datenquelle.
+add_executable(rrext src/inspector_main.cpp src/game_reader.cpp src/poller.cpp
+    src/settings.cpp)
+target_link_libraries(rrext PRIVATE common winmm)
+target_compile_definitions(rrext PRIVATE TARGET_GAME)
