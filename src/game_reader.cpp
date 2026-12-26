@@ -86,6 +86,11 @@ bool GameReader::attach(std::string& why) {
     if (!mod) { why = "GameAssembly.dll nicht auffindbar"; return false; }
     printf("DIAG Basis=%llX\n", (unsigned long long)mod);
 
+    using NtRVM = LONG (NTAPI*)(HANDLE, PVOID, PVOID, SIZE_T, PSIZE_T);
+    auto ntRead = reinterpret_cast<NtRVM>(
+        GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtReadVirtualMemory"));
+    if (!ntRead) { why = "NtReadVirtualMemory fehlt"; return false; }
+
     const DWORD masks[] = {PROCESS_VM_READ | PROCESS_QUERY_LIMITED_INFORMATION,
                            PROCESS_VM_READ,
                            PROCESS_ALL_ACCESS};
@@ -93,13 +98,19 @@ bool GameReader::attach(std::string& why) {
     for (DWORD m : masks) {
         HANDLE t = OpenProcess(m, FALSE, found);
         if (!t) { printf("DIAG Maske %lX: open err=%lu\n", (unsigned long)m, GetLastError()); continue; }
+
         uint8_t pr[4]{};
         SIZE_T g2 = 0;
         SetLastError(0);
-        const BOOL ok = ReadProcessMemory(t, (LPCVOID)mod, pr, 4, &g2);
-        const DWORD e2 = ok ? 0 : GetLastError();
-        printf("DIAG Maske %lX: open ok, read=%d err=%lu\n", (unsigned long)m, (int)ok, e2);
-        if (ok) { h = t; break; }
+        const BOOL okRpm = ReadProcessMemory(t, (LPCVOID)mod, pr, 4, &g2);
+        const DWORD e2 = okRpm ? 0 : GetLastError();
+
+        g2 = 0;
+        const LONG st = ntRead(t, (PVOID)mod, pr, 4, &g2);
+
+        printf("DIAG Maske %lX: rpm=%d err=%lu | nt=%lX\n",
+               (unsigned long)m, (int)okRpm, e2, (unsigned long)st);
+        if (st == 0) { h = t; break; }
         CloseHandle(t);
     }
     if (!h) { why = "kein Lese-Zugriff - Handle wird gefiltert"; return false; }
