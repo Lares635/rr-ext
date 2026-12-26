@@ -1,0 +1,177 @@
+﻿
+> dump.cs:1259945:public sealed class Camera.CameraCallback : MulticastDelegate // TypeDefIndex: 19594
+  dump.cs:1259946:{
+  dump.cs:1259947:	// Methods
+  dump.cs:1259948:
+  dump.cs:1259949:	// RVA: 0x749080 Offset: 0x747680 VA: 0x180749080
+  dump.cs:1259950:	public void .ctor(object object, IntPtr method) { }
+  dump.cs:1259951:
+  dump.cs:1259952:	// RVA: 0x749070 Offset: 0x747670 VA: 0x180749070 Slot: 13
+  dump.cs:1259953:	public virtual void Invoke(Camera cam) { }
+  dump.cs:1259954:}
+  dump.cs:1259955:
+  dump.cs:1259956:// Namespace: UnityEngine
+  dump.cs:1259957:[NativeHeader("Runtime/GfxDevice/GfxDeviceTypes.h")]
+  dump.cs:1259958:[NativeHeader("Runtime/Camera/Camera.h")]
+  dump.cs:1259959:[NativeHeader("Runtime/Graphics/RenderTexture.h")]
+  dump.cs:1259960:[RequireComponent(typeof(Transform))]
+  dump.cs:1259961:[NativeHeader("Runtime/Misc/GameObjectUtility.h")]
+  dump.cs:1259962:[NativeHeader("Runtime/Shaders/Shader.h")]
+  dump.cs:1259963:[UsedByNativeCode]
+  dump.cs:1259964:[NativeHeader("Runtime/Camera/RenderManager.h")]
+  dump.cs:1259965:[NativeHeader("Runtime/Graphics/CommandBuffer/RenderingCommandBuffer.h")]
+> dump.cs:1259966:public sealed class Camera : Behaviour // TypeDefIndex: 19595
+  dump.cs:1259967:{
+  dump.cs:1259968:	// Fields
+  dump.cs:1259969:	public const float kMinAperture = 0,7;
+  dump.cs:1259970:	public const float kMaxAperture = 32;
+  dump.cs:1259971:	public const int kMinBladeCount = 3;
+  dump.cs:1259972:	public const int kMaxBladeCount = 11;
+  dump.cs:1259973:	internal uint m_NonSerializedVersion; // 0x18
+  dump.cs:1259974:	public static Camera.CameraCallback onPreCull; // 0x0
+  dump.cs:1259975:	public static Camera.CameraCallback onPreRender; // 0x8
+  dump.cs:1259976:	public static Camera.CameraCallback onPostRender; // 0x10
+  dump.cs:1259977:
+  dump.cs:1259978:	// Properties
+  dump.cs:1259979:	[NativeProperty("Near")]
+  dump.cs:1259980:	public float nearClipPlane { get; set; }
+  dump.cs:1259981:	[NativeProperty("Far")]
+  dump.cs:1259982:	public float farClipPlane { get; set; }
+  dump.cs:1259983:	[NativeProperty("VerticalFieldOfView")]
+  dump.cs:1259984:	public float fieldOfView { get; set; }
+  dump.cs:1259985:	public RenderingPath renderingPath { get; set; }
+  dump.cs:1259986:	public RenderingPath actualRenderingPath { get; }
+  dump.cs:1259987:	public bool allowHDR { get; set; }
+  dump.cs:1259988:	public bool allowMSAA { get; set; }
+  dump.cs:1259989:	public bool allowDynamicResolution { get; set; }
+  dump.cs:1259990:	[NativeProperty("ForceIntoRT")]
+  dump.cs:1259991:	public bool forceIntoRenderTexture { get; set; }
+  dump.cs:1259992:	public float orthographicSize { get; set; }
+  dump.cs:1259993:	public bool orthographic { get; set; }
+  dump.cs:1259994:	public OpaqueSortMode opaqueSortMode { get; set; }
+  dump.cs:1259995:	public TransparencySortMode transparencySortMode { get; set; }
+  dump.cs:1259996:	public Vector3 transparencySortAxis { get; set; }
+> dump.cs:1289639:public class SceneManager // TypeDefIndex: 20057
+  dump.cs:1289640:{
+  dump.cs:1289641:	// Fields
+  dump.cs:1289642:	internal static bool s_AllowLoadScene; // 0x0
+  dump.cs:1289643:	[DebuggerBrowsable(0)]
+  dump.cs:1289644:	[CompilerGenerated]
+  dump.cs:1289645:	private static UnityAction<Scene, LoadSceneMode> sceneLoaded; // 0x8
+  dump.cs:1289646:	[CompilerGenerated]
+  dump.cs:1289647:	[DebuggerBrowsable(0)]
+  dump.cs:1289648:	private static UnityAction<Scene> sceneUnloaded; // 0x10
+  dump.cs:1289649:	[DebuggerBrowsable(0)]
+  dump.cs:1289650:	[CompilerGenerated]
+  dump.cs:1289651:	private static UnityAction<Scene, Scene> activeSceneChanged; // 0x18
+  dump.cs:1289652:
+  dump.cs:1289653:	// Properties
+  dump.cs:1289654:	public static int sceneCount { get; }
+  dump.cs:1289655:
+  dump.cs:1289656:	// Methods
+  dump.cs:1289657:
+  dump.cs:1289658:	[StaticAccessor("GetSceneManager()", 0)]
+  dump.cs:1289659:	[NativeHeader("Runtime/SceneManager/SceneManager.h")]
+  dump.cs:1289660:	[NativeMethod("GetSceneCount")]
+  dump.cs:1289661:	// RVA: 0x6E47930 Offset: 0x6E45F30 VA: 0x186E47930
+  dump.cs:1289662:	public static int get_sceneCount() { }
+  dump.cs:1289663:
+  dump.cs:1289664:	[StaticAccessor("SceneManagerBindings", 2)]
+  dump.cs:1289665:	// RVA: 0x6E46E20 Offset: 0x6E45420 VA: 0x186E46E20
+  dump.cs:1289666:	public static Scene GetActiveScene() { }
+  dump.cs:1289667:
+  dump.cs:1289668:	[NativeThrows]
+  dump.cs:1289669:	[StaticAccessor("SceneManagerBindings", 2)]
+
+
+
+dump.cs:931949:	private static RuntimeType internal_from_name(string name, ref StackCrawlMark stackMark, Assembly 
+callerAssembly, bool throwOnError, bool ignoreCase, bool reflectionOnly) { }
+dump.cs:953181:	private string m_nameType; // 0x28
+dump.cs:956195:	private string[] param_names; // 0x28
+dump.cs:958692:	private Dictionary<string, int> m_nameToIndex; // 0x28
+dump.cs:983888:	private string m_name; // 0x10
+dump.cs:987122:	internal string m_name; // 0x48
+dump.cs:987280:	private bool construct_internal_locale_from_name(string name) { }
+dump.cs:987533:	private bool construct_internal_region_from_name(string name) { }
+dump.cs:1167184:	private UxmlStringAttributeDescription m_Name; // 0x0
+dump.cs:1167243:	private string m_Name; // 0x10
+dump.cs:1172024:	private readonly IList<TreeViewItemData<T>> m_Children; // 0x0
+dump.cs:1180946:	private string m_Name; // 0x0
+dump.cs:1181032:	private string m_Name; // 0x8
+dump.cs:1183550:	private UIDocumentList m_ChildrenContent; // 0x40
+dump.cs:1183551:	private List<UIDocument> m_ChildrenContentCopy; // 0x48
+dump.cs:1194267:	protected UxmlStringAttributeDescription m_Name; // 0x18
+dump.cs:1194661:	private string m_Name; // 0x38
+dump.cs:1194757:	private List<VisualElement> m_Children; // 0x290
+dump.cs:1214088:	protected UxmlStringAttributeDescription m_Name; // 0x18
+dump.cs:1214125:	private UxmlStringAttributeDescription m_Name; // 0x18
+dump.cs:1214163:	private UxmlStringAttributeDescription m_Name; // 0x18
+dump.cs:1214215:	public string[] m_NamesPath; // 0x8
+dump.cs:1215600:	private List<UxmlAsset> m_Children; // 0x38
+dump.cs:1215604:	private List<UxmlNamespaceDefinition> m_NamespaceDefinitions; // 0x48
+dump.cs:1220177:	private int m_ChildrenIndex; // 0x10
+dump.cs:1259665:	private string m_Name; // 0x0
+dump.cs:1282851:	private IntPtr m_CachedPtr; // 0x10
+dump.cs:1294074:	private int m_NameID; // 0x4
+dump.cs:1301132:	internal readonly string m_Name; // 0x8
+dump.cs:1301276:	internal string m_Name; // 0x0
+dump.cs:1302680:	private string m_Name; // 0x0
+dump.cs:1315133:	private readonly string m_Name; // 0x8
+dump.cs:1322203:	internal RenderTargetIdentifier m_NameID; // 0x28
+dump.cs:1322208:	internal string m_Name; // 0x58
+dump.cs:1338817:	internal string m_Name; // 0x10
+dump.cs:1339589:	internal string m_Name; // 0x10
+dump.cs:1342077:	private string m_Name; // 0x0
+dump.cs:1342952:	internal string m_Name; // 0x0
+dump.cs:1343236:	internal InternedString m_Name; // 0x20
+dump.cs:1345518:	internal Substring m_Name; // 0x30
+dump.cs:1346261:	internal InputControl[] m_ChildrenForEachControl; // 0x158
+dump.cs:1364888:	private InternedString m_Name; // 0x10
+dump.cs:1431772:	private string m_name; // 0x40
+dump.cs:1431956:	private string m_name; // 0x0
+dump.cs:1431981:	private string m_name; // 0x20
+dump.cs:1432193:	private string m_name; // 0x0
+dump.cs:1453525:	private IntPtr m_Name; // 0x10
+dump.cs:1454126:	private IntPtr m_Name; // 0x8
+dump.cs:1473930:	private IntPtr m_NamespaceId; // 0x8
+dump.cs:1484062:	private IntPtr m_Name; // 0x8
+dump.cs:1505019:	private IntPtr m_Name; // 0x8
+dump.cs:1505184:	private IntPtr m_Name; // 0x8
+dump.cs:1584897:	private static readonly string[] m_Names; // 0x0
+dump.cs:1584942:	private static readonly string[] m_Names; // 0x0
+dump.cs:1698039:	private string m_Name; // 0x120
+dump.cs:1698541:	private string m_Name; // 0x10
+dump.cs:1734372:	internal Dictionary<int, int> m_NameLookup; // 0x98
+dump.cs:1734471:	private string m_Name; // 0x30
+dump.cs:1734523:	private string m_Name; // 0x10
+dump.cs:1736959:	private int m_NameHashCode; // 0x0
+dump.cs:1850975:	public string m_name { get; set; }
+dump.cs:1851008:	public void set_m_name(string value) { }
+dump.cs:1851011:	public string get_m_name() { }
+dump.cs:1853939:	public static extern void CSharp_MonitorErrorInfo_m_name_set(IntPtr jarg1, string jarg2) { }
+dump.cs:1853942:	public static extern IntPtr CSharp_MonitorErrorInfo_m_name_get(IntPtr jarg1) { }
+dump.cs:1876533:	internal Dictionary<int, int> m_NameLookup; // 0x40
+dump.cs:1876666:	private string m_Name; // 0x30
+dump.cs:1877152:	private string m_Name; // 0x10
+dump.cs:1888958:	private string[] m_Names; // 0x10
+dump.cs:1992674:	private string m_Name; // 0x10
+dump.cs:2001243:	private List<ScriptableObject> m_Children; // 0x48
+dump.cs:2016663:	private string m_Name; // 0x78
+dump.cs:2020674:	private string m_Name; // 0xA8
+dump.cs:2020907:	private string m_Name; // 0x10
+dump.cs:2023218:	private int m_Name; // 0x0
+dump.cs:2023272:	private int m_Name; // 0x8
+dump.cs:2024688:	internal string m_Name; // 0x10
+dump.cs:2025073:	[NativeName("m_Name")]
+dump.cs:2030017:	private readonly string m_Name; // 0x8
+dump.cs:2045523:	internal string[] m_Names; // 0x10
+dump.cs:2045524:	private Dictionary<string, int> m_NameMap; // 0x18
+dump.cs:2063330:	private const string BAKER_CAM_NAME = "SSR_SkyboxBaker";
+dump.cs:2078907:	private List<GameObject> m_childrenGameObjects; // 0x50
+dump.cs:2079096:	private List<GameObject> m_childrenGameObjects; // 0x60
+dump.cs:2079336:	private List<GameObject> m_childrenGameObjects; // 0x60
+dump.cs:2088005:	private readonly int m_ChildrenCount; // 0x1C
+dump.cs:2095601:	internal string m_Name; // 0x0
+
+
