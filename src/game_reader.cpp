@@ -1,7 +1,9 @@
 #include "game_reader.h"
 #include <tlhelp32.h>
+#include <psapi.h>
 #include <cmath>
 #include <cstdio>
+#pragma comment(lib, "psapi.lib")
 
 namespace {
 
@@ -30,6 +32,29 @@ sim::Quat eulerToQuat(float rx, float ry, float rz) {
             cy * cx * sz - sy * sx * cz, cy * cx * cz + sy * sx * sz};
 }
 
+bool endsWithNoCase(const wchar_t* s, const wchar_t* suffix) {
+    const size_t a = wcslen(s), b = wcslen(suffix);
+    if (b > a) return false;
+    return _wcsicmp(s + (a - b), suffix) == 0;
+}
+
+// Umgeht die versteckte Modulliste: sucht das niedrigste Abbild der Datei.
+uint64_t moduleBaseByRegion(HANDLE proc, const wchar_t* name) {
+    uint64_t addr = 0x10000;
+    MEMORY_BASIC_INFORMATION mbi{};
+    wchar_t path[MAX_PATH];
+    while (VirtualQueryEx(proc, (LPCVOID)addr, &mbi, sizeof(mbi)) == sizeof(mbi)) {
+        if (mbi.Type == MEM_IMAGE && GetMappedFileNameW(proc, mbi.BaseAddress, path, MAX_PATH)) {
+            if (endsWithNoCase(path, name)) return reinterpret_cast<uint64_t>(mbi.BaseAddress);
+        }
+        const uint64_t next = reinterpret_cast<uint64_t>(mbi.BaseAddress) + mbi.RegionSize;
+        if (next <= addr) break;
+        addr = next;
+        if (addr > 0x7FFFFFFFFFFF) break;
+    }
+    return 0;
+}
+
 uint64_t moduleBase(DWORD pid, HANDLE proc, const wchar_t* name) {
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, pid);
     if (snap != INVALID_HANDLE_VALUE) {
@@ -44,36 +69,35 @@ uint64_t moduleBase(DWORD pid, HANDLE proc, const wchar_t* name) {
     using NtQIP = LONG (NTAPI*)(HANDLE, ULONG, PVOID, ULONG, PULONG);
     auto fn = reinterpret_cast<NtQIP>(
         GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtQueryInformationProcess"));
-    if (!fn) return 0;
-
-    struct PBI { PVOID r1; PVOID Peb; PVOID r2; ULONG_PTR r3; PVOID r4; } pbi{};
-    if (fn(proc, 0, &pbi, sizeof(pbi), nullptr) < 0 || !pbi.Peb) return 0;
-
-    auto rdq = [&](uint64_t a) {
-        uint64_t v = 0; SIZE_T n = 0;
-        ReadProcessMemory(proc, (LPCVOID)a, &v, 8, &n);
-        return v;
-    };
-
-    const uint64_t ldr = rdq(reinterpret_cast<uint64_t>(pbi.Peb) + 0x18);
-    if (!ldr) return 0;
-
-    const uint64_t head = ldr + 0x10;
-    uint64_t cur = rdq(head);
-    for (int i = 0; i < 512 && cur && cur != head; ++i) {
-        const uint64_t base = rdq(cur + 0x30);
-        uint16_t len = 0; SIZE_T n = 0;
-        ReadProcessMemory(proc, (LPCVOID)(cur + 0x58), &len, 2, &n);
-        const uint64_t buf = rdq(cur + 0x60);
-        const uint16_t chars = static_cast<uint16_t>(len / 2);
-        if (base && buf && chars && chars < 128) {
-            wchar_t w[128]{};
-            ReadProcessMemory(proc, (LPCVOID)buf, w, chars * 2, &n);
-            if (!_wcsicmp(w, name)) return base;
+    if (fn) {
+        struct PBI { PVOID r1; PVOID Peb; PVOID r2; ULONG_PTR r3; PVOID r4; } pbi{};
+        if (fn(proc, 0, &pbi, sizeof(pbi), nullptr) >= 0 && pbi.Peb) {
+            auto rdq = [&](uint64_t a) {
+                uint64_t v = 0; SIZE_T n = 0;
+                ReadProcessMemory(proc, (LPCVOID)a, &v, 8, &n);
+                return v;
+            };
+            const uint64_t ldr = rdq(reinterpret_cast<uint64_t>(pbi.Peb) + 0x18);
+            if (ldr) {
+                const uint64_t head = ldr + 0x10;
+                uint64_t cur = rdq(head);
+                for (int i = 0; i < 512 && cur && cur != head; ++i) {
+                    const uint64_t base = rdq(cur + 0x30);
+                    uint16_t len = 0; SIZE_T n = 0;
+                    ReadProcessMemory(proc, (LPCVOID)(cur + 0x58), &len, 2, &n);
+                    const uint64_t buf = rdq(cur + 0x60);
+                    const uint16_t chars = static_cast<uint16_t>(len / 2);
+                    if (base && buf && chars && chars < 128) {
+                        wchar_t w[128]{};
+                        ReadProcessMemory(proc, (LPCVOID)buf, w, chars * 2, &n);
+                        if (!_wcsicmp(w, name)) return base;
+                    }
+                    cur = rdq(cur);
+                }
+            }
         }
-        cur = rdq(cur);
     }
-    return 0;
+    return moduleBaseByRegion(proc, name);
 }
 
 } // namespace
@@ -93,7 +117,7 @@ bool GameReader::attach(std::string& why) {
     if (!h) { why = "OpenProcess verweigert - als Administrator starten"; return false; }
 
     const uint64_t mod = moduleBase(found, h, off::kModuleName);
-    if (!mod) { CloseHandle(h); why = "GameAssembly.dll nicht gefunden"; return false; }
+    if (!mod) { CloseHandle(h); why = "GameAssembly.dll nicht auffindbar"; return false; }
 
     g_proc_handle = h;
     process_.reset(h);
