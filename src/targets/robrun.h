@@ -4,7 +4,7 @@
 
 namespace off {
 
-constexpr wchar_t kProcessName[] = L"RobRun.exe";
+constexpr wchar_t kProcessName[] = L"ROB RUN.exe";
 constexpr wchar_t kModuleName[]  = L"GameAssembly.dll";
 
 constexpr uint64_t SF_WORLD_ENTITIES = 0x8247188;  // WorldEntitiesModel
